@@ -6,6 +6,8 @@ Generates four datasets with different characteristics for sorting algorithm ana
 import random
 import json
 import os
+import sys
+sys.stdout.reconfigure(encoding='utf-8')
 
 def generate_datasets():
     """Generate four datasets representing different sorting scenarios."""

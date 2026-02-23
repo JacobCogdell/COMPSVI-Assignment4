@@ -7,6 +7,9 @@ import json
 import time
 import random
 import tracemalloc
+# Allows the checkmarks and other Unicode characters to display correctly in the console
+import sys
+sys.stdout.reconfigure(encoding='utf-8')
 
 
 # ============================================================================
@@ -29,12 +32,20 @@ def bubble_sort(arr):
     Example:
         bubble_sort([64, 34, 25, 12, 22, 11, 90]) returns [11, 12, 22, 25, 34, 64, 90]
     """
-    # TODO: Implement bubble sort
-    # Hint: Use nested loops - outer loop for passes, inner loop for comparisons
-    # Hint: Compare adjacent elements and swap if left > right
     
-    pass  # Delete this and write your code
+    # Create a copy of the list to avoid modifying the original
+    num_list = arr.copy()
+    n = len(num_list)
 
+    # Loop over all values
+    for i in range(n - 1):
+        # Loop to compare adjacent elements
+        for j in range(n - 1 - i):
+           if num_list[j] > num_list[j + 1]:
+              # Swap elements
+              num_list[j], num_list[j + 1] = num_list[j + 1], num_list[j]
+
+    return num_list
 
 def selection_sort(arr):
     """
@@ -52,11 +63,24 @@ def selection_sort(arr):
     Example:
         selection_sort([64, 34, 25, 12, 22, 11, 90]) returns [11, 12, 22, 25, 34, 64, 90]
     """
-    # TODO: Implement selection sort
-    # Hint: Find minimum element in unsorted portion, swap it with first unsorted element
-    
-    pass  # Delete this and write your code
 
+    # Create a copy of the list to avoid modifying the original
+    num_list = arr.copy()
+    n = len(num_list)
+
+    # Loop over all values
+    for i in range(n):
+        min_index = i
+
+        # Loop through the unsorted elements to find the minimum
+        for j in range(i + 1, n):
+            if num_list[j] < num_list[min_index]:
+                min_index = j
+
+        # Swap the minimum into the correct position
+        num_list[i], num_list[min_index] = num_list[min_index], num_list[i]
+
+    return num_list
 
 def insertion_sort(arr):
     """
@@ -74,11 +98,25 @@ def insertion_sort(arr):
     Example:
         insertion_sort([64, 34, 25, 12, 22, 11, 90]) returns [11, 12, 22, 25, 34, 64, 90]
     """
-    # TODO: Implement insertion sort
-    # Hint: Start from second element, insert it into correct position in sorted portion
-    
-    pass  # Delete this and write your code
 
+    # Create a copy of the list to avoid modifying the original
+    num_list = arr.copy()
+    n = len(num_list)
+
+    # Start from index 1 because a single element list is already "sorted"
+    for i in range(1, n):
+        key = num_list[i]          
+        j = i - 1                  
+
+        # Shift elements until the correct position is found
+        while j >= 0 and num_list[j] > key:
+            num_list[j + 1] = num_list[j]
+            j -= 1
+
+        # Insert the key into its correct position
+        num_list[j + 1] = key
+
+    return num_list
 
 def merge_sort(arr):
     """
@@ -96,17 +134,56 @@ def merge_sort(arr):
     Example:
         merge_sort([64, 34, 25, 12, 22, 11, 90]) returns [11, 12, 22, 25, 34, 64, 90]
     """
-    # TODO: Implement merge sort
-    # Hint: Base case - if array has 1 or 0 elements, it's already sorted
-    # Hint: Recursive case - split array in half, sort each half, merge sorted halves
-    # Hint: You'll need a helper function to merge two sorted arrays
     
-    pass  # Delete this and write your code
+    # Base Case: A list with 1 or fewer elements is already sorted
+    if len(arr) <= 1:
+        return arr
+
+    # Split the list into two halves and recursively sort them
+    mid = len(arr) // 2
+    left_half = merge_sort(arr[:mid])
+    right_half = merge_sort(arr[mid:])
+
+    # Merge the sorted halves
+    return merge(left_half, right_half)
+
+# Helper function to merge two sorted lists
+def merge(left, right):
+    sorted_list = []
+    i = j = 0
+
+    # Merge while both lists have elements
+    while i < len(left) and j < len(right):
+        if left[i] <= right[j]:
+            sorted_list.append(left[i])
+            i += 1
+        else:
+            sorted_list.append(right[j])
+            j += 1
+
+    # Append any remaining elements
+    sorted_list.extend(left[i:])
+    sorted_list.extend(right[j:])
+
+    return sorted_list
 
 
 # ============================================================================
 # PART 2: STABILITY DEMONSTRATION
 # ============================================================================
+def is_stable(sorted_list):
+    last_seen = {}
+    for item in sorted_list:
+        price = item["price"]
+        pos = item["original_position"]
+
+        if price not in last_seen:
+            last_seen[price] = pos
+        else:
+            if pos < last_seen[price]:
+                return False
+            last_seen[price] = pos
+    return True
 
 def demonstrate_stability():
     """
@@ -140,8 +217,37 @@ def demonstrate_stability():
         "merge_sort": "Not tested"
     }
     
-    # TODO: Test each algorithm and update results dictionary with "Stable" or "Unstable"
-    
+    sortable_items = [
+        [p["price"], p["original_position"], p]
+        for p in products
+    ]
+
+    results = {}
+
+    # Bubble Sort
+    bubble_sorted = bubble_sort(sortable_items.copy())
+    # Limit to price and original position for stability check
+    bubble_products = [item[2] for item in bubble_sorted]
+    results["bubble_sort"] = "Stable" if is_stable(bubble_products) else "Unstable"
+
+    # Selection Sort
+    selection_sorted = selection_sort(sortable_items.copy())
+    # Limit to price and original position for stability check
+    selection_products = [item[2] for item in selection_sorted]
+    results["selection_sort"] = "Stable" if is_stable(selection_products) else "Unstable"
+
+    # Insertion Sort
+    insertion_sorted = insertion_sort(sortable_items.copy())
+    # Limit to price and original position for stability check
+    insertion_products = [item[2] for item in insertion_sorted]
+    results["insertion_sort"] = "Stable" if is_stable(insertion_products) else "Unstable"
+
+    # Merge Sort
+    merge_sorted = merge_sort(sortable_items.copy())
+    # Limit to price and original position for stability check
+    merge_products = [item[2] for item in merge_sorted]
+    results["merge_sort"] = "Stable" if is_stable(merge_products) else "Unstable"
+
     return results
 
 
@@ -287,8 +393,8 @@ if __name__ == "__main__":
     
     # Uncomment these as you complete each part:
     
-    # test_sorting_correctness()
-    # benchmark_all_datasets()
-    # analyze_stability()
+    test_sorting_correctness()
+    benchmark_all_datasets()
+    analyze_stability()
     
     print("\n⚠ Uncomment the test functions in the main block to run benchmarks!")
